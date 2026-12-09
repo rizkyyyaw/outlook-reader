@@ -14,11 +14,88 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="icon" type="image/x-icon" href="/letter-r.png">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        /* ===== THEME ENGINE ===== */
+        html{
+            /* slate neutral scale (dark = default) */
+            --s50:#f8fafc;--s100:#f1f5f9;--s200:#e2e8f0;--s300:#cbd5e1;--s400:#94a3b8;
+            --s500:#64748b;--s600:#475569;--s700:#334155;--s800:#1e293b;--s900:#0f172a;--s950:#020617;
+            /* accent (default blue) */
+            --acc:#2563eb;--acc-h:#3b82f6;--acc-t:#60a5fa;--acc-ring:#3b82f6;
+        }
+        html[data-theme="light"]{
+            --s50:#0f172a;--s100:#1e293b;--s200:#334155;--s300:#475569;--s400:#64748b;
+            --s500:#94a3b8;--s600:#cbd5e1;--s700:#cbd5e1;--s800:#e2e8f0;--s900:#f1f5f9;--s950:#ffffff;
+        }
+        html[data-theme="midnight"]{
+            --s50:#f8fafc;--s100:#f1f5f9;--s200:#e2e8f0;--s300:#cbd5e1;--s400:#94a3b8;
+            --s500:#64748b;--s600:#334155;--s700:#1f2937;--s800:#111827;--s900:#0b1120;--s950:#000000;
+        }
+        html[data-theme="dim"]{
+            --s50:#f1f5f9;--s100:#e2e8f0;--s200:#cbd5e1;--s300:#aab6c7;--s400:#8c99ad;
+            --s500:#6b7688;--s600:#4b5565;--s700:#3a4150;--s800:#2a303c;--s900:#1c2029;--s950:#13161c;
+        }
+        html[data-accent="indigo"]{--acc:#4f46e5;--acc-h:#6366f1;--acc-t:#818cf8;--acc-ring:#6366f1;}
+        html[data-accent="emerald"]{--acc:#059669;--acc-h:#10b981;--acc-t:#34d399;--acc-ring:#10b981;}
+        html[data-accent="violet"]{--acc:#7c3aed;--acc-h:#8b5cf6;--acc-t:#a78bfa;--acc-ring:#8b5cf6;}
+        html[data-accent="rose"]{--acc:#e11d48;--acc-h:#f43f5e;--acc-t:#fb7185;--acc-ring:#f43f5e;}
+        html[data-accent="amber"]{--acc:#d97706;--acc-h:#f59e0b;--acc-t:#fbbf24;--acc-ring:#f59e0b;}
+
+        body { font-family: 'Inter', sans-serif; transition: background-color .25s, color .25s; }
+
+        /* map slate utilities to theme vars */
+        html .bg-slate-50{background-color:var(--s50)!important}
+        html .bg-slate-700{background-color:var(--s700)!important}
+        html .bg-slate-800{background-color:var(--s800)!important}
+        html .bg-slate-900{background-color:var(--s900)!important}
+        html .bg-slate-950{background-color:var(--s950)!important}
+        html .text-slate-100{color:var(--s100)!important}
+        html .text-slate-200{color:var(--s200)!important}
+        html .text-slate-300{color:var(--s300)!important}
+        html .text-slate-400{color:var(--s400)!important}
+        html .text-slate-500{color:var(--s500)!important}
+        html .text-slate-600{color:var(--s600)!important}
+        html .text-slate-950{color:var(--s950)!important}
+        html .border-slate-600{border-color:var(--s600)!important}
+        html .border-slate-700{border-color:var(--s700)!important}
+        html .border-slate-800{border-color:var(--s800)!important}
+        html .divide-slate-700 > :not([hidden]) ~ :not([hidden]){border-color:var(--s700)!important}
+        html .placeholder-slate-600::placeholder{color:var(--s600)!important}
+        html .hover\:bg-slate-600:hover{background-color:var(--s600)!important}
+        html .hover\:bg-slate-700:hover{background-color:var(--s700)!important}
+        html .hover\:bg-slate-800:hover{background-color:var(--s800)!important}
+        html .hover\:text-slate-200:hover{color:var(--s200)!important}
+        /* semi-transparent slate backgrounds used in cards */
+        html .bg-slate-800\/50{background-color:color-mix(in srgb, var(--s800) 50%, transparent)!important}
+        html .bg-slate-800\/80{background-color:color-mix(in srgb, var(--s800) 80%, transparent)!important}
+        html .bg-slate-800\/90{background-color:color-mix(in srgb, var(--s800) 90%, transparent)!important}
+        html .bg-slate-800\/60{background-color:color-mix(in srgb, var(--s800) 60%, transparent)!important}
+        html .bg-slate-900\/40{background-color:color-mix(in srgb, var(--s900) 40%, transparent)!important}
+        html .bg-slate-900\/50{background-color:color-mix(in srgb, var(--s900) 50%, transparent)!important}
+        html .bg-slate-900\/80{background-color:color-mix(in srgb, var(--s900) 80%, transparent)!important}
+        html .bg-slate-950\/80{background-color:color-mix(in srgb, var(--s950) 80%, transparent)!important}
+        html .bg-slate-950\/95{background-color:color-mix(in srgb, var(--s950) 95%, transparent)!important}
+
+        /* accent mapping (primary = blue utilities) */
+        html .bg-blue-600{background-color:var(--acc)!important}
+        html .bg-blue-800{background-color:color-mix(in srgb, var(--acc) 60%, #000)!important}
+        html .hover\:bg-blue-500:hover{background-color:var(--acc-h)!important}
+        html .hover\:bg-blue-600:hover{background-color:var(--acc)!important}
+        html .text-blue-200{color:color-mix(in srgb, var(--acc-t) 70%, #fff)!important}
+        html .text-blue-300{color:var(--acc-t)!important}
+        html .text-blue-400{color:var(--acc-t)!important}
+        html .hover\:text-blue-300:hover{color:var(--acc-t)!important}
+        html .border-blue-500{border-color:var(--acc)!important}
+        html .focus\:border-blue-500:focus{border-color:var(--acc)!important}
+        html .focus\:ring-blue-500:focus{--tw-ring-color:var(--acc-ring)!important}
+        html .from-blue-600{--tw-gradient-from:var(--acc)!important}
+
+        .no-scrollbar::-webkit-scrollbar{display:none}
+        .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+        .theme-opt.active{background:var(--acc);color:#fff;border-color:var(--acc)}
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #1f2937; }
-        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        ::-webkit-scrollbar-track { background: var(--s800); }
+        ::-webkit-scrollbar-thumb { background: var(--s600); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--s500); }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col relative">
@@ -85,32 +162,77 @@
             </div>
 
             <!-- Navigation Tabs -->
-            <div class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-slate-700/70 text-xs font-medium">
+            <div class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-slate-700/70 text-xs font-medium overflow-x-auto max-w-full order-3 lg:order-none w-full lg:w-auto no-scrollbar">
                 <button onclick="switchTab('inbox')" id="tabBtnInbox" class="px-3 sm:px-4 py-1.5 rounded-lg transition bg-blue-600 text-white shadow-sm flex items-center gap-2">
                     <i class="fa-solid fa-inbox"></i>
-                    <span>Inbox Viewer & Queue</span>
+                    <span class="whitespace-nowrap">Inbox Viewer & Queue</span>
                     <span id="queueBadgeTab" class="bg-blue-800 text-blue-200 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
                 </button>
                 <button onclick="switchTab('generator')" id="tabBtnGenerator" class="px-3 sm:px-4 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200 flex items-center gap-2">
                     <i class="fa-solid fa-key text-amber-400"></i>
-                    <span>Entra ID Token Generator</span>
+                    <span class="whitespace-nowrap">Entra ID Token Generator</span>
                 </button>
                 <button onclick="switchTab('database')" id="tabBtnDatabase" class="px-3 sm:px-4 py-1.5 rounded-lg transition text-slate-400 hover:text-slate-200 flex items-center gap-2">
                     <i class="fa-solid fa-database text-indigo-400"></i>
-                    <span>Saved Accounts Database</span>
+                    <span class="whitespace-nowrap">Saved Accounts Database</span>
                     <span id="dbBadgeTab" class="bg-slate-800 text-slate-300 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
                 </button>
             </div>
 
-            <div class="flex items-center space-x-2 sm:space-x-3 text-xs">
+            <div class="flex items-center gap-2 text-xs flex-wrap justify-end">
+                <!-- Theme picker -->
+                <div class="relative">
+                    <button onclick="toggleThemePanel()" title="Ganti Tema" class="bg-slate-700 hover:bg-slate-600 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-palette text-amber-400"></i> <span class="hidden sm:inline">Tema</span>
+                    </button>
+                    <div id="themePanel" class="hidden absolute right-0 mt-2 w-60 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl p-3 z-50 space-y-3">
+                        <div>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Mode Tampilan</p>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button onclick="setTheme('dark')" data-themebtn="dark" class="theme-opt px-2 py-1.5 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700 transition text-[11px]"><i class="fa-solid fa-moon"></i> Dark</button>
+                                <button onclick="setTheme('light')" data-themebtn="light" class="theme-opt px-2 py-1.5 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700 transition text-[11px]"><i class="fa-solid fa-sun"></i> Light</button>
+                                <button onclick="setTheme('midnight')" data-themebtn="midnight" class="theme-opt px-2 py-1.5 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700 transition text-[11px]"><i class="fa-solid fa-circle"></i> Midnight</button>
+                                <button onclick="setTheme('dim')" data-themebtn="dim" class="theme-opt px-2 py-1.5 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700 transition text-[11px]"><i class="fa-solid fa-adjust"></i> Dim</button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Warna Aksen</p>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button onclick="setAccent('blue')" title="Blue" class="w-6 h-6 rounded-full border-2 border-slate-600" style="background:#2563eb"></button>
+                                <button onclick="setAccent('indigo')" title="Indigo" class="w-6 h-6 rounded-full border-2 border-slate-600" style="background:#4f46e5"></button>
+                                <button onclick="setAccent('emerald')" title="Emerald" class="w-6 h-6 rounded-full border-2 border-slate-600" style="background:#059669"></button>
+                                <button onclick="setAccent('violet')" title="Violet" class="w-6 h-6 rounded-full border-2 border-slate-600" style="background:#7c3aed"></button>
+                                <button onclick="setAccent('rose')" title="Rose" class="w-6 h-6 rounded-full border-2 border-slate-600" style="background:#e11d48"></button>
+                                <button onclick="setAccent('amber')" title="Amber" class="w-6 h-6 rounded-full border-2 border-slate-600" style="background:#d97706"></button>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-slate-700/60">
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Keamanan</p>
+                            <label class="flex items-center justify-between text-[11px] text-slate-300 mb-2 cursor-pointer">
+                                <span><i class="fa-solid fa-lock text-emerald-400"></i> Enkripsi token di DB</span>
+                                <input type="checkbox" id="encryptTokensToggle" checked onchange="saveSecurityPrefs()">
+                            </label>
+                            <label class="flex items-center justify-between text-[11px] text-slate-300 gap-2">
+                                <span><i class="fa-solid fa-clock text-amber-400"></i> Auto-lock idle</span>
+                                <select id="idleLockSelect" onchange="saveSecurityPrefs();resetIdleTimer()" class="bg-slate-900 border border-slate-700 rounded-lg p-1 text-[11px] text-slate-200 focus:outline-none">
+                                    <option value="0">Off</option>
+                                    <option value="5" selected>5 menit</option>
+                                    <option value="10">10 menit</option>
+                                    <option value="15">15 menit</option>
+                                    <option value="30">30 menit</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </div>
                 <button onclick="toggleTroubleshootModal()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-question text-amber-400"></i> SQL & CORS Guide
+                    <i class="fa-solid fa-circle-question text-amber-400"></i> <span class="hidden sm:inline">SQL & CORS</span>
                 </button>
                 <span id="currentUserTag" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <i class="fa-solid fa-circle-user mr-1.5"></i> <span id="activeUserName">Guest</span>
                 </span>
                 <button onclick="handleLogout()" class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5" title="Keluar">
-                    <i class="fa-solid fa-power-off"></i> Logout
+                    <i class="fa-solid fa-power-off"></i> <span class="hidden sm:inline">Logout</span>
                 </button>
             </div>
         </div>
@@ -120,7 +242,29 @@
     <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
 
         <!-- TAB 1: INBOX VIEWER & ACTIVE QUEUE -->
-        <div id="viewInboxTab" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="viewInboxTab" class="space-y-6">
+
+            <!-- Stats Dashboard -->
+            <div id="statsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-3 sm:p-4 shadow-xl flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-users"></i></div>
+                    <div><div id="statTotal" class="text-lg font-bold text-white leading-none">0</div><div class="text-[10px] text-slate-400 mt-1">Total akun</div></div>
+                </div>
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-3 sm:p-4 shadow-xl flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-circle-check"></i></div>
+                    <div><div id="statAlive" class="text-lg font-bold text-white leading-none">0</div><div class="text-[10px] text-slate-400 mt-1">Token aktif</div></div>
+                </div>
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-3 sm:p-4 shadow-xl flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-circle-xmark"></i></div>
+                    <div><div id="statDead" class="text-lg font-bold text-white leading-none">0</div><div class="text-[10px] text-slate-400 mt-1">Token mati</div></div>
+                </div>
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-3 sm:p-4 shadow-xl flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-envelope"></i></div>
+                    <div><div id="statUnread" class="text-lg font-bold text-white leading-none">0</div><div class="text-[10px] text-slate-400 mt-1">Belum dibaca</div></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
             <!-- Left Panel: Input & Queue -->
             <section class="lg:col-span-5 flex flex-col space-y-6">
@@ -163,13 +307,53 @@
                         </div>
                     </div>
 
-                    <div class="mt-3">
-                        <label class="block text-[11px] font-medium text-slate-400 mb-1">Tenant ID</label>
-                        <select id="tenantSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
-                            <option value="common">common (Multi-tenant & Personal)</option>
-                            <option value="consumers">consumers (Personal MS Accounts)</option>
-                            <option value="organizations">organizations (Work or School)</option>
-                        </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Tenant ID</label>
+                            <select id="tenantSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
+                                <option value="common">common (Multi-tenant & Personal)</option>
+                                <option value="consumers">consumers (Personal MS Accounts)</option>
+                                <option value="organizations">organizations (Work or School)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1"><i class="fa-regular fa-folder-open"></i> Folder</label>
+                            <select id="folderSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
+                                <option value="inbox" selected>Inbox</option>
+                                <option value="junkemail">Junk / Spam</option>
+                                <option value="sentitems">Sent</option>
+                                <option value="drafts">Drafts</option>
+                                <option value="archive">Archive</option>
+                                <option value="deleteditems">Deleted</option>
+                                <option value="__all__">All Messages</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Auto-refresh + server search -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1"><i class="fa-solid fa-arrows-rotate"></i> Auto-refresh</label>
+                            <div class="flex gap-2">
+                                <select id="autoRefreshInterval" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
+                                    <option value="0" selected>Off</option>
+                                    <option value="10">Tiap 10 detik</option>
+                                    <option value="20">Tiap 20 detik</option>
+                                    <option value="30">Tiap 30 detik</option>
+                                    <option value="60">Tiap 1 menit</option>
+                                </select>
+                                <button onclick="toggleAutoRefresh()" id="autoRefreshBtn" class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition whitespace-nowrap">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1"><i class="fa-solid fa-magnifying-glass"></i> Server search (Graph)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="serverSearchInput" placeholder="kata kunci / pengirim" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200 placeholder-slate-600 focus:border-blue-500 focus:outline-none" onkeydown="if(event.key==='Enter')runServerSearch()">
+                                <button onclick="runServerSearch()" class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition"><i class="fa-solid fa-search"></i></button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Proxy Settings -->
@@ -207,13 +391,33 @@
 
                 <!-- Active Queue Card -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-4 sm:p-5 shadow-xl flex-1 flex flex-col min-h-[280px]">
-                    <div class="flex items-center justify-between mb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
                             <i class="fa-solid fa-users text-indigo-400"></i> Active Queue (<span id="accountCount">0</span>)
                         </h2>
-                        <button onclick="fetchAllAccounts()" id="fetchAllBtn" disabled class="disabled:opacity-50 text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate"></i> Fetch All Inboxes
-                        </button>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="checkAllTokens()" id="checkTokensBtn" title="Cek status semua refresh token" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5"><i class="fa-solid fa-heart-pulse text-emerald-400"></i> <span class="hidden sm:inline">Cek Token</span></button>
+                            <button onclick="exportQueue()" title="Export queue (.txt / .json)" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-lg font-medium transition"><i class="fa-solid fa-file-export"></i></button>
+                            <button onclick="document.getElementById('importQueueFile').click()" title="Import queue dari file" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 px-2.5 py-1.5 rounded-lg font-medium transition"><i class="fa-solid fa-file-import"></i></button>
+                            <input type="file" id="importQueueFile" accept=".txt,.json,.csv" class="hidden" onchange="importQueue(event)">
+                            <button onclick="fetchAllAccounts()" id="fetchAllBtn" disabled class="disabled:opacity-50 text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Fetch All</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Queue search + sort -->
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-[10px] text-slate-400"></i>
+                            <input type="text" id="queueSearchInput" onkeyup="renderAccountList()" placeholder="Cari akun di queue..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-2 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:border-blue-500 focus:outline-none">
+                        </div>
+                        <select id="queueSortSelect" onchange="renderAccountList()" class="bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none">
+                            <option value="added">Urut: Ditambahkan</option>
+                            <option value="email">Urut: Email A-Z</option>
+                            <option value="status">Urut: Status</option>
+                            <option value="unread">Urut: Belum dibaca</option>
+                        </select>
                     </div>
 
                     <div id="accountList" class="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[350px]">
@@ -228,24 +432,36 @@
             <!-- Right Panel: Mail Reader -->
             <section class="lg:col-span-7 flex flex-col space-y-6">
                 
-                <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-4 sm:p-5 shadow-xl flex-1 flex flex-col h-[700px]">
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-4 sm:p-5 shadow-xl flex-1 flex flex-col min-h-[560px] lg:h-[760px]">
                     
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-700/70 pb-4 mb-4 gap-2">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[10px] sm:text-xs text-slate-400 block uppercase tracking-wider font-semibold">Active Selection</span>
                             <h3 id="currentEmailDisplay" class="text-sm sm:text-base font-bold text-white flex items-center gap-2 truncate">
                                 Select an account from the queue
                             </h3>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none bg-slate-900 border border-slate-700 rounded-lg px-2 py-1" title="Hanya tampilkan email berisi kode OTP">
+                                <input type="checkbox" id="otpOnlyToggle" onchange="applyEmailFilter()" class="accent-current"> OTP only
+                            </label>
                             <div class="relative">
                                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-[10px] text-slate-400"></i>
-                                <input type="text" id="emailFilterInput" onkeyup="applyEmailFilter()" placeholder="Filter / OTP search..." class="bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-2 py-1 text-xs text-slate-200 focus:border-blue-500 focus:outline-none w-36 sm:w-44">
+                                <input type="text" id="emailFilterInput" onkeyup="applyEmailFilter()" placeholder="Filter / cari OTP..." class="bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-2 py-1 text-xs text-slate-200 focus:border-blue-500 focus:outline-none w-32 sm:w-44">
                             </div>
                             <div id="mailCountBadge" class="hidden text-xs bg-slate-700 text-slate-300 px-3 py-1 rounded-full font-medium whitespace-nowrap">
                                 0 Messages
                             </div>
                         </div>
+                    </div>
+
+                    <!-- OTP quick banner -->
+                    <div id="otpBanner" class="hidden mb-3 p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-[10px] uppercase tracking-wider text-emerald-300/80 font-semibold">Kode terdeteksi (email terbaru)</div>
+                            <div id="otpBannerCode" class="text-lg font-bold text-emerald-300 font-mono tracking-widest truncate">------</div>
+                        </div>
+                        <button onclick="copyOtpBanner()" class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5"><i class="fa-solid fa-copy"></i> Salin</button>
                     </div>
 
                     <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 overflow-hidden">
@@ -268,6 +484,7 @@
 
             </section>
 
+            </div>
         </div>
 
         <!-- TAB 2: MICROSOFT ENTRA ID OAUTH2 TOKEN GENERATOR -->
@@ -506,6 +723,19 @@ with check (auth.uid() = user_id);</pre>
         </div>
     </div>
 
+    <!-- Idle Lock Overlay -->
+    <div id="lockOverlay" class="hidden fixed inset-0 z-[60] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-800/90 border border-slate-700/80 max-w-sm w-full rounded-2xl shadow-2xl p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-lock"></i></div>
+            <h2 class="text-lg font-bold text-white">Sesi Terkunci</h2>
+            <p class="text-xs text-slate-400 mt-1 mb-4">Terkunci otomatis karena tidak ada aktivitas. Masukkan password untuk membuka kembali.</p>
+            <input type="password" id="lockPassword" placeholder="Password akun database" onkeydown="if(event.key==='Enter')unlockSession()" class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none mb-2">
+            <div id="lockError" class="hidden text-rose-300 text-xs mb-2"></div>
+            <button onclick="unlockSession()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs py-2.5 rounded-xl transition"><i class="fa-solid fa-unlock"></i> Buka Kunci</button>
+            <button onclick="handleLogout()" class="w-full mt-2 text-slate-400 hover:text-slate-200 text-xs py-1">Keluar sepenuhnya</button>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2"></div>
 
@@ -645,6 +875,10 @@ with check (auth.uid() = user_id);</pre>
                 }
 
                 savedDbAccounts = data || [];
+                // decrypt stored refresh tokens (legacy plaintext passes through unchanged)
+                await Promise.all(savedDbAccounts.map(async (a) => {
+                    try { a.refresh_token = await decryptToken(a.refresh_token); } catch(e){}
+                }));
                 document.getElementById('dbBadgeTab').innerText = savedDbAccounts.length;
                 document.getElementById('dbRecordCounter').innerText = `Total: ${savedDbAccounts.length} TerSimpan`;
                 renderDbAccountTable();
@@ -665,7 +899,7 @@ with check (auth.uid() = user_id);</pre>
                     user_id: currentUserSession.user.id,
                     email: acc.email,
                     password: acc.password || '',
-                    refresh_token: acc.refreshToken,
+                    refresh_token: await encryptToken(acc.refreshToken),
                     client_id: acc.clientId,
                     client_secret: acc.clientSecret || ''
                 };
@@ -825,6 +1059,8 @@ with check (auth.uid() = user_id);</pre>
                 refreshToken: found.refresh_token,
                 clientId: found.client_id,
                 clientSecret: found.client_secret || '',
+                note: getStoredNote(found.email),
+                tokenAlive: undefined,
                 status: 'idle',
                 errorMsg: '',
                 messages: [],
@@ -859,6 +1095,8 @@ with check (auth.uid() = user_id);</pre>
                     refreshToken: found.refresh_token,
                     clientId: found.client_id,
                     clientSecret: found.client_secret || '',
+                    note: getStoredNote(found.email),
+                    tokenAlive: undefined,
                     status: 'idle',
                     errorMsg: '',
                     messages: [],
@@ -1246,8 +1484,8 @@ with check (auth.uid() = user_id);</pre>
 
                     const accObj = {
                         email, password, refreshToken, clientId,
-                        clientSecret: validSecret, status: 'idle',
-                        errorMsg: '', messages: [], accessToken: null
+                        clientSecret: validSecret, note: getStoredNote(email), tokenAlive: undefined,
+                        status: 'idle', errorMsg: '', messages: [], accessToken: null
                     };
 
                     const existingIdx = accounts.findIndex(a => a.email.toLowerCase() === email.toLowerCase());
@@ -1325,31 +1563,57 @@ with check (auth.uid() = user_id);</pre>
             countBadge.innerText = accounts.length;
             document.getElementById('queueBadgeTab').innerText = accounts.length;
             fetchAllBtn.disabled = accounts.length === 0;
+            updateStats();
 
             if (accounts.length === 0) {
                 listContainer.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs"><i class="fa-solid fa-inbox text-3xl mb-2 text-slate-600 block"></i>No accounts loaded in queue.</div>`;
                 return;
             }
 
+            const search = (document.getElementById('queueSearchInput')?.value || '').toLowerCase().trim();
+            const sortBy = document.getElementById('queueSortSelect')?.value || 'added';
+
+            // build index list to preserve original indices for actions
+            let view = accounts.map((acc, idx) => ({ acc, idx }));
+            if (search) view = view.filter(o => o.acc.email.toLowerCase().includes(search) || (o.acc.clientId||'').toLowerCase().includes(search) || (o.acc.note||'').toLowerCase().includes(search));
+            const statusRank = { error: 0, loading: 1, idle: 2, success: 3 };
+            if (sortBy === 'email') view.sort((a,b)=> a.acc.email.localeCompare(b.acc.email));
+            else if (sortBy === 'status') view.sort((a,b)=> (statusRank[a.acc.status]??2)-(statusRank[b.acc.status]??2));
+            else if (sortBy === 'unread') view.sort((a,b)=> ((b.acc.messages||[]).filter(m=>!m.isRead).length)-((a.acc.messages||[]).filter(m=>!m.isRead).length));
+
+            if (view.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs">Tidak ada akun yang cocok dengan pencarian.</div>`;
+                return;
+            }
+
             let html = '';
-            accounts.forEach((acc, idx) => {
+            view.forEach(({ acc, idx }) => {
                 const isSelected = selectedAccountIndex === idx;
+                const unread = (acc.messages||[]).filter(m=>!m.isRead).length;
                 let statusBadge = `<span class="px-2 py-0.5 text-[10px] rounded-md bg-slate-700 text-slate-300">Ready</span>`;
-                if (acc.status === 'loading') statusBadge = `<span class="px-2 py-0.5 text-[10px] rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1"><i class="fa-solid fa-spinner animate-spin"></i> Fetching...</span>`;
-                else if (acc.status === 'success') statusBadge = `<span class="px-2 py-0.5 text-[10px] rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${acc.messages.length} Mails</span>`;
+                if (acc.status === 'loading') statusBadge = `<span class="px-2 py-0.5 text-[10px] rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1"><i class="fa-solid fa-spinner animate-spin"></i> ...</span>`;
+                else if (acc.status === 'success') statusBadge = `<span class="px-2 py-0.5 text-[10px] rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${acc.messages.length} Mails${unread?` · ${unread} baru`:''}</span>`;
                 else if (acc.status === 'error') statusBadge = `<span class="px-2 py-0.5 text-[10px] rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">Failed</span>`;
+
+                let tokenDot = '';
+                if (acc.tokenAlive === true) tokenDot = `<span title="Token aktif" class="inline-block w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>`;
+                else if (acc.tokenAlive === false) tokenDot = `<span title="Token mati" class="inline-block w-2 h-2 rounded-full bg-rose-400 flex-shrink-0"></span>`;
+                else tokenDot = `<span title="Belum dicek" class="inline-block w-2 h-2 rounded-full bg-slate-500 flex-shrink-0"></span>`;
 
                 html += `
                     <div onclick="selectAccount(${idx})" class="p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${isSelected ? 'bg-indigo-600/20 border-indigo-500/70 shadow-lg' : 'bg-slate-900/50 border-slate-700/50 hover:bg-slate-800/80'}">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2 mb-1">
+                                ${tokenDot}
                                 <span class="text-xs font-semibold text-white truncate">${escapeHtml(acc.email)}</span>
                                 ${statusBadge}
                             </div>
-                            <div class="text-[10px] text-slate-400 truncate font-mono">Client ID: ${escapeHtml(acc.clientId.substring(0, 8))}...</div>
+                            <div class="text-[10px] text-slate-400 truncate font-mono">Client ID: ${escapeHtml((acc.clientId||'').substring(0, 8))}...</div>
+                            ${acc.note ? `<div class="text-[10px] text-indigo-300 truncate mt-1"><i class="fa-solid fa-tag"></i> ${escapeHtml(acc.note)}</div>` : ''}
                             ${acc.errorMsg ? `<div class="text-[10px] text-rose-400 truncate mt-1">${escapeHtml(acc.errorMsg)}</div>` : ''}
                         </div>
                         <div class="flex items-center space-x-1" onclick="event.stopPropagation()">
+                            <button onclick="editAccountNote(${idx})" title="Catatan / tag" class="p-1.5 text-slate-400 hover:text-indigo-400 hover:bg-slate-700/60 rounded-lg transition"><i class="fa-solid fa-tag text-xs"></i></button>
                             <button onclick="fetchInboxForAccount(${idx})" title="Fetch Inbox" class="p-1.5 text-slate-400 hover:text-indigo-400 hover:bg-slate-700/60 rounded-lg transition"><i class="fa-solid fa-rotate text-xs"></i></button>
                             <button onclick="deleteAccountFromQueue(${idx})" title="Remove from Queue" class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 rounded-lg transition"><i class="fa-solid fa-xmark text-xs"></i></button>
                         </div>
@@ -1367,8 +1631,104 @@ with check (auth.uid() = user_id);</pre>
                 receivedDateTime: m.receivedDateTime || m.ReceivedDateTime || new Date().toISOString(),
                 bodyPreview: m.bodyPreview || m.BodyPreview || '',
                 body: m.body || m.Body || { contentType: 'text', content: m.bodyPreview || m.BodyPreview || '' },
-                isRead: m.isRead !== undefined ? m.isRead : (m.IsRead !== undefined ? m.IsRead : true)
+                isRead: m.isRead !== undefined ? m.isRead : (m.IsRead !== undefined ? m.IsRead : true),
+                hasAttachments: m.hasAttachments !== undefined ? m.hasAttachments : (m.HasAttachments || false),
+                importance: m.importance || m.Importance || 'normal'
             }));
+        }
+
+        // Shared: obtain a fresh access token via refresh_token grant (used by fetch, mark/delete, attachments, token check)
+        async function ensureAccessToken(acc, { silent = false } = {}) {
+            const tenant = document.getElementById('tenantSelect')?.value || 'common';
+            const apiMethod = document.getElementById('apiMethodSelect')?.value || 'auto';
+            let targetScope = 'https://graph.microsoft.com/Mail.ReadWrite offline_access';
+            if (apiMethod === 'outlook_rest') targetScope = 'https://outlook.office.com/Mail.ReadWrite offline_access';
+
+            const payloadParams = {
+                client_id: acc.clientId,
+                grant_type: 'refresh_token',
+                refresh_token: acc.refreshToken,
+                scope: targetScope
+            };
+            const cleanSecret = (acc.clientSecret || '').trim();
+            if (cleanSecret && !['null', 'none', 'undefined', 'false'].includes(cleanSecret.toLowerCase())) {
+                payloadParams.client_secret = cleanSecret;
+            }
+
+            let tokenData;
+            try {
+                tokenData = await executeTokenExchange(acc, tenant, payloadParams);
+            } catch (firstErr) {
+                if (payloadParams.client_secret) {
+                    delete payloadParams.client_secret;
+                    acc.clientSecret = '';
+                    tokenData = await executeTokenExchange(acc, tenant, payloadParams);
+                } else if (payloadParams.scope) {
+                    delete payloadParams.scope;
+                    tokenData = await executeTokenExchange(acc, tenant, payloadParams);
+                } else {
+                    throw firstErr;
+                }
+            }
+            if (tokenData && (tokenData.error || tokenData.error_description) && payloadParams.scope) {
+                delete payloadParams.scope;
+                tokenData = await executeTokenExchange(acc, tenant, payloadParams);
+            }
+            if (!tokenData || (!tokenData.access_token && (tokenData.error || tokenData.error_description))) {
+                throw new Error(tokenData?.error_description || tokenData?.error || 'Refresh token expired or invalid.');
+            }
+            if (!tokenData.access_token) throw new Error('Refresh token expired or invalid.');
+
+            acc.accessToken = tokenData.access_token.trim();
+            acc.tokenAlive = true;
+            if (tokenData.refresh_token) {
+                acc.refreshToken = tokenData.refresh_token;
+                if (acc.dbId) { try { await saveAccountToSupabase(acc); } catch(e){} }
+            }
+            return acc.accessToken;
+        }
+
+        // Authenticated Graph call that refreshes token on 401 once
+        async function graphAuthFetch(acc, url, options = {}) {
+            if (!acc.accessToken) await ensureAccessToken(acc);
+            const doCall = async () => fetchWithProxy(url, {
+                ...options,
+                headers: { 'Authorization': `Bearer ${acc.accessToken}`, 'Content-Type': 'application/json', ...(options.headers||{}) }
+            });
+            let res = await doCall();
+            if (res.status === 401) {
+                await ensureAccessToken(acc);
+                res = await doCall();
+            }
+            return res;
+        }
+
+        function buildMessagesEndpoint(topLimit, apiMethod) {
+            const folder = document.getElementById('folderSelect')?.value || 'inbox';
+            const searchTerm = (document.getElementById('serverSearchInput')?.value || '').trim();
+            const selectG = '$select=id,subject,from,receivedDateTime,bodyPreview,body,isRead,importance,hasAttachments';
+
+            if (apiMethod === 'outlook_rest') {
+                let ep = `https://outlook.office.com/api/v2.0/me/messages?$top=${topLimit}&$select=Id,Subject,From,ReceivedDateTime,BodyPreview,Body,IsRead,HasAttachments`;
+                if (searchTerm) ep += `&$search=${encodeURIComponent('"' + searchTerm + '"')}`;
+                else ep += '&$orderby=ReceivedDateTime desc';
+                return { primary: ep, fallback: null };
+            }
+
+            let base;
+            if (folder === '__all__' || apiMethod === 'graph_all') base = `https://graph.microsoft.com/v1.0/me/messages`;
+            else base = `https://graph.microsoft.com/v1.0/me/mailFolders/${folder}/messages`;
+
+            let primary = `${base}?$top=${topLimit}&${selectG}`;
+            if (searchTerm) {
+                // $search cannot combine with $orderby on Graph
+                primary += `&$search=${encodeURIComponent('"' + searchTerm + '"')}`;
+            } else {
+                primary += `&$orderby=receivedDateTime desc`;
+            }
+            let fallback = `https://outlook.office.com/api/v2.0/me/messages?$top=${topLimit}&$select=Id,Subject,From,ReceivedDateTime,BodyPreview,Body,IsRead,HasAttachments`;
+            if (!searchTerm) fallback += '&$orderby=ReceivedDateTime desc';
+            return { primary, fallback };
         }
 
         async function fetchInboxForAccount(index) {
@@ -1378,82 +1738,23 @@ with check (auth.uid() = user_id);</pre>
             acc.errorMsg = '';
             renderAccountList();
 
-            const tenant = document.getElementById('tenantSelect')?.value || 'common';
             const topLimit = document.getElementById('messageLimit')?.value || '25';
             const apiMethod = document.getElementById('apiMethodSelect')?.value || 'auto';
 
             try {
-                let targetScope = 'https://graph.microsoft.com/Mail.Read offline_access';
-                if (apiMethod === 'outlook_rest') targetScope = 'https://outlook.office.com/Mail.Read offline_access';
+                await ensureAccessToken(acc);
 
-                const payloadParams = {
-                    client_id: acc.clientId,
-                    grant_type: 'refresh_token',
-                    refresh_token: acc.refreshToken,
-                    scope: targetScope
-                };
+                const { primary, fallback } = buildMessagesEndpoint(topLimit, apiMethod);
+                const hdrs = { 'Authorization': `Bearer ${acc.accessToken}`, 'Content-Type': 'application/json' };
+                // Graph $search requires ConsistencyLevel:eventual
+                if (primary.includes('$search') && primary.includes('graph.microsoft.com')) hdrs['ConsistencyLevel'] = 'eventual';
 
-                const cleanSecret = (acc.clientSecret || '').trim();
-                if (cleanSecret && !['null', 'none', 'undefined', 'false'].includes(cleanSecret.toLowerCase())) {
-                    payloadParams.client_secret = cleanSecret;
-                }
-
-                let tokenData;
-                try {
-                    tokenData = await executeTokenExchange(acc, tenant, payloadParams);
-                } catch (firstErr) {
-                    if (payloadParams.client_secret) {
-                        delete payloadParams.client_secret;
-                        acc.clientSecret = '';
-                        tokenData = await executeTokenExchange(acc, tenant, payloadParams);
-                    } else if (payloadParams.scope) {
-                        delete payloadParams.scope;
-                        tokenData = await executeTokenExchange(acc, tenant, payloadParams);
-                    } else {
-                        throw firstErr;
-                    }
-                }
-
-                if (tokenData && (tokenData.error || tokenData.error_description) && payloadParams.scope) {
-                    delete payloadParams.scope;
-                    tokenData = await executeTokenExchange(acc, tenant, payloadParams);
-                }
-
-                if (tokenData.error || tokenData.error_description) {
-                    throw new Error(tokenData.error_description || tokenData.error || 'Failed to exchange refresh token.');
-                }
-
-                if (!tokenData || !tokenData.access_token) {
-                    throw new Error('Refresh token expired or invalid.');
-                }
-
-                acc.accessToken = tokenData.access_token.trim();
-                if (tokenData.refresh_token) {
-                    acc.refreshToken = tokenData.refresh_token;
-                    if (acc.dbId) {
-                        await saveAccountToSupabase(acc);
-                    }
-                }
-
-                let primaryEndpoint = `https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$top=${topLimit}&$select=id,subject,from,receivedDateTime,bodyPreview,body,isRead,importance,hasAttachments&$orderby=receivedDateTime desc`;
-                let fallbackEndpoint = `https://outlook.office.com/api/v2.0/me/messages?$top=${topLimit}&$select=Id,Subject,From,ReceivedDateTime,BodyPreview,Body,IsRead`;
-
-                if (apiMethod === 'graph_all') primaryEndpoint = `https://graph.microsoft.com/v1.0/me/messages?$top=${topLimit}&$select=id,subject,from,receivedDateTime,bodyPreview,body,isRead,importance,hasAttachments&$orderby=receivedDateTime desc`;
-                else if (apiMethod === 'outlook_rest') { primaryEndpoint = fallbackEndpoint; fallbackEndpoint = null; }
-
-                let mailRes = await fetchWithProxy(primaryEndpoint, {
-                    method: 'GET',
-                    headers: { 'Authorization': `Bearer ${acc.accessToken}`, 'Content-Type': 'application/json' }
-                });
-
+                let mailRes = await fetchWithProxy(primary, { method: 'GET', headers: hdrs });
                 let mailData = {};
                 try { mailData = await mailRes.json(); } catch (e) {}
 
-                if (!mailRes.ok && fallbackEndpoint) {
-                    mailRes = await fetchWithProxy(fallbackEndpoint, {
-                        method: 'GET',
-                        headers: { 'Authorization': `Bearer ${acc.accessToken}`, 'Content-Type': 'application/json' }
-                    });
+                if (!mailRes.ok && fallback) {
+                    mailRes = await fetchWithProxy(fallback, { method: 'GET', headers: { 'Authorization': `Bearer ${acc.accessToken}`, 'Content-Type': 'application/json' } });
                     try { mailData = await mailRes.json(); } catch (e) {}
                 }
 
@@ -1463,16 +1764,19 @@ with check (auth.uid() = user_id);</pre>
 
                 const rawItems = mailData.value || [];
                 acc.messages = normalizeMessages(rawItems);
+                acc.lastFetched = Date.now();
                 acc.status = 'success';
-                showToast(`Fetched ${acc.messages.length} emails for ${acc.email}`, 'success');
+                if (!document.getElementById('serverSearchInput')?.value) showToast(`Fetched ${acc.messages.length} email untuk ${acc.email}`, 'success');
 
             } catch (err) {
                 acc.status = 'error';
+                acc.tokenAlive = false;
                 acc.errorMsg = err.message || 'Error fetching inbox.';
-                showToast(`Error (${acc.email}): ${acc.errorMsg.substring(0, 50)}...`, 'error');
+                showToast(`Error (${acc.email}): ${(acc.errorMsg||'').substring(0, 50)}...`, 'error');
             }
 
             renderAccountList();
+            updateStats();
             if (selectedAccountIndex === index) selectAccount(index);
         }
 
@@ -1484,6 +1788,24 @@ with check (auth.uid() = user_id);</pre>
             }
         }
 
+        // ===== OTP / verification code extraction =====
+        function extractOtp(msg) {
+            const hay = `${msg.subject || ''}\n${msg.bodyPreview || ''}\n${(msg.body && msg.body.content) || ''}`;
+            // strip html tags for body scanning
+            const text = hay.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+            const patterns = [
+                /(?:code|kode|otp|pin|password|verification|verify|security|one[- ]?time)[^0-9]{0,20}([0-9]{4,8})/i,
+                /\b([0-9]{6})\b/,
+                /\b([0-9]{4,8})\b/,
+                /\b([A-Z0-9]{6,8})\b/
+            ];
+            for (const re of patterns) {
+                const m = text.match(re);
+                if (m && m[1]) return m[1];
+            }
+            return null;
+        }
+
         function applyEmailFilter() {
             if (selectedAccountIndex === null) return;
             const acc = accounts[selectedAccountIndex];
@@ -1491,10 +1813,36 @@ with check (auth.uid() = user_id);</pre>
             renderEmailList(acc.messages);
         }
 
+        function updateOtpBanner(messages) {
+            const banner = document.getElementById('otpBanner');
+            const codeEl = document.getElementById('otpBannerCode');
+            let found = null;
+            for (const msg of (messages || [])) {
+                const code = extractOtp(msg);
+                if (code) { found = code; break; }
+            }
+            if (found) {
+                window.__lastOtp = found;
+                codeEl.innerText = found;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function copyOtpBanner() {
+            if (!window.__lastOtp) return;
+            copyText(window.__lastOtp);
+            showToast('Kode OTP disalin!', 'success');
+        }
+
         function renderEmailList(messages) {
             const container = document.getElementById('emailListCol');
             const badge = document.getElementById('mailCountBadge');
             const filterTerm = document.getElementById('emailFilterInput')?.value.toLowerCase().trim() || '';
+            const otpOnly = document.getElementById('otpOnlyToggle')?.checked;
+
+            updateOtpBanner(messages);
 
             let filtered = messages || [];
             if (filterTerm) {
@@ -1505,12 +1853,13 @@ with check (auth.uid() = user_id);</pre>
                     return subj.includes(filterTerm) || preview.includes(filterTerm) || sender.includes(filterTerm);
                 });
             }
-            
+            if (otpOnly) filtered = filtered.filter(msg => extractOtp(msg));
+
             badge.innerText = `${filtered.length} / ${messages.length} Messages`;
             badge.classList.remove('hidden');
 
             if (!filtered || filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-slate-500 text-xs"><i class="fa-regular fa-envelope text-3xl mb-2 text-slate-600 block"></i>${filterTerm ? 'No messages match search keyword.' : 'No messages found in inbox.'}</div>`;
+                container.innerHTML = `<div class="text-center py-12 text-slate-500 text-xs"><i class="fa-regular fa-envelope text-3xl mb-2 text-slate-600 block"></i>${(filterTerm||otpOnly) ? 'Tidak ada email yang cocok.' : 'No messages found in inbox.'}</div>`;
                 return;
             }
 
@@ -1522,18 +1871,107 @@ with check (auth.uid() = user_id);</pre>
                 const subject = msg.subject || '(No Subject)';
                 const dateStr = msg.receivedDateTime ? new Date(msg.receivedDateTime).toLocaleString() : '';
                 const isRead = msg.isRead;
+                const otp = extractOtp(msg);
+                const attachIcon = msg.hasAttachments ? `<i class="fa-solid fa-paperclip text-slate-400 text-[10px] ml-1"></i>` : '';
 
                 html += `
                     <div onclick="viewEmailDetail(${originalIdx})" class="p-3 rounded-xl border transition cursor-pointer text-xs ${isSelected ? 'bg-blue-600/20 border-blue-500/70 shadow-lg' : isRead ? 'bg-slate-900/40 border-slate-700/40 hover:bg-slate-800/60' : 'bg-slate-800/80 border-slate-600/60 font-semibold hover:bg-slate-800'}">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-slate-200 truncate ${!isRead ? 'text-white font-bold' : ''}">${escapeHtml(senderName)}</span>
+                        <div class="flex items-center justify-between mb-1 gap-1">
+                            <span class="text-slate-200 truncate ${!isRead ? 'text-white font-bold' : ''}">${!isRead ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 mr-1 align-middle"></span>' : ''}${escapeHtml(senderName)}${attachIcon}</span>
                             <span class="text-[10px] text-slate-400 flex-shrink-0 ml-1">${escapeHtml(dateStr)}</span>
                         </div>
                         <div class="text-slate-300 font-medium truncate mb-1">${escapeHtml(subject)}</div>
                         <div class="text-[11px] text-slate-400 line-clamp-2 font-normal">${escapeHtml(msg.bodyPreview || '')}</div>
+                        ${otp ? `<div class="mt-2 flex items-center gap-2" onclick="event.stopPropagation()"><span class="text-[10px] text-emerald-300/80">Kode:</span><span class="font-mono font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded px-1.5 py-0.5 tracking-widest">${escapeHtml(otp)}</span><button onclick="copyText('${escapeHtml(otp)}');showToast('Kode disalin!','success')" class="text-[10px] text-emerald-400 hover:text-emerald-300"><i class="fa-solid fa-copy"></i> salin</button></div>` : ''}
                     </div>`;
             });
             container.innerHTML = html;
+        }
+
+        async function markMessageRead(msgIdx, read) {
+            if (selectedAccountIndex === null) return;
+            const acc = accounts[selectedAccountIndex];
+            const msg = acc?.messages?.[msgIdx];
+            if (!msg) return;
+            try {
+                const res = await graphAuthFetch(acc, `https://graph.microsoft.com/v1.0/me/messages/${msg.id}`, {
+                    method: 'PATCH', body: JSON.stringify({ isRead: read })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                msg.isRead = read;
+                showToast(read ? 'Ditandai sudah dibaca.' : 'Ditandai belum dibaca.', 'success');
+                renderEmailList(acc.messages);
+                viewEmailDetail(msgIdx);
+                updateStats();
+            } catch (e) {
+                showToast('Gagal update status: ' + e.message, 'error');
+            }
+        }
+
+        async function deleteMessage(msgIdx) {
+            if (selectedAccountIndex === null) return;
+            const acc = accounts[selectedAccountIndex];
+            const msg = acc?.messages?.[msgIdx];
+            if (!msg) return;
+            if (!confirm('Pindahkan email ini ke Deleted Items?')) return;
+            try {
+                const res = await graphAuthFetch(acc, `https://graph.microsoft.com/v1.0/me/messages/${msg.id}`, { method: 'DELETE' });
+                if (!res.ok && res.status !== 204) throw new Error('HTTP ' + res.status);
+                acc.messages.splice(msgIdx, 1);
+                selectedMessageIndex = null;
+                showToast('Email dihapus.', 'success');
+                renderEmailList(acc.messages);
+                document.getElementById('emailDetailCol').innerHTML = `<div class="my-auto text-center py-12 text-slate-500 text-xs"><i class="fa-solid fa-trash text-3xl mb-2 text-slate-600 block"></i>Email telah dihapus.</div>`;
+                updateStats();
+            } catch (e) {
+                showToast('Gagal menghapus: ' + e.message, 'error');
+            }
+        }
+
+        async function loadAttachments(msgIdx) {
+            if (selectedAccountIndex === null) return;
+            const acc = accounts[selectedAccountIndex];
+            const msg = acc?.messages?.[msgIdx];
+            if (!msg) return;
+            const box = document.getElementById('attachBox');
+            if (box) box.innerHTML = `<div class="text-slate-400 text-xs"><i class="fa-solid fa-spinner animate-spin"></i> Memuat lampiran...</div>`;
+            try {
+                const res = await graphAuthFetch(acc, `https://graph.microsoft.com/v1.0/me/messages/${msg.id}/attachments`, { method: 'GET' });
+                const data = await res.json();
+                const items = data.value || [];
+                msg._attachments = items;
+                if (!items.length) { if (box) box.innerHTML = `<div class="text-slate-500 text-xs">Tidak ada lampiran.</div>`; return; }
+                let h = '<div class="space-y-1.5">';
+                items.forEach((a, i) => {
+                    const sizeKb = a.size ? (a.size/1024).toFixed(1)+' KB' : '';
+                    h += `<div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5">
+                        <span class="truncate text-slate-200 text-xs"><i class="fa-solid fa-file text-slate-400 mr-1"></i>${escapeHtml(a.name||'file')} <span class="text-slate-500">${sizeKb}</span></span>
+                        <button onclick="downloadAttachment(${msgIdx},${i})" class="text-blue-400 hover:text-blue-300 text-xs flex-shrink-0"><i class="fa-solid fa-download"></i></button>
+                    </div>`;
+                });
+                h += '</div>';
+                if (box) box.innerHTML = h;
+            } catch (e) {
+                if (box) box.innerHTML = `<div class="text-rose-400 text-xs">Gagal memuat lampiran: ${escapeHtml(e.message)}</div>`;
+            }
+        }
+
+        function downloadAttachment(msgIdx, attIdx) {
+            const acc = accounts[selectedAccountIndex];
+            const msg = acc?.messages?.[msgIdx];
+            const a = msg?._attachments?.[attIdx];
+            if (!a || !a.contentBytes) { showToast('Lampiran tidak bisa diunduh (bukan file biasa).', 'warning'); return; }
+            try {
+                const byteChars = atob(a.contentBytes);
+                const bytes = new Uint8Array(byteChars.length);
+                for (let i=0;i<byteChars.length;i++) bytes[i]=byteChars.charCodeAt(i);
+                const blob = new Blob([bytes], { type: a.contentType || 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url; link.download = a.name || 'attachment';
+                document.body.appendChild(link); link.click(); link.remove();
+                URL.revokeObjectURL(url);
+            } catch (e) { showToast('Gagal mengunduh.', 'error'); }
         }
 
         function viewEmailDetail(msgIdx) {
@@ -1552,31 +1990,329 @@ with check (auth.uid() = user_id);</pre>
             const senderAddr = msg.from?.emailAddress?.address || '';
             const dateStr = msg.receivedDateTime ? new Date(msg.receivedDateTime).toLocaleString() : '';
             const subject = msg.subject || '(No Subject)';
+            const otp = extractOtp(msg);
 
             let bodyContent = '';
             if (msg.body && msg.body.contentType === 'html') {
-                bodyContent = `<iframe srcdoc="${escapeHtml(msg.body.content)}" class="w-full h-[450px] bg-white rounded-lg border-0"></iframe>`;
+                bodyContent = `<iframe srcdoc="${escapeHtml(msg.body.content)}" class="w-full h-[360px] bg-white rounded-lg border-0"></iframe>`;
             } else {
                 bodyContent = `<div class="bg-slate-900 p-4 rounded-lg text-slate-200 font-mono text-xs whitespace-pre-wrap overflow-x-auto">${escapeHtml(msg.body?.content || msg.bodyPreview || 'No content')}</div>`;
             }
 
             detailCol.innerHTML = `
-                <div class="flex flex-col h-full space-y-4">
+                <div class="flex flex-col h-full space-y-3">
                     <div class="border-b border-slate-700/60 pb-3">
-                        <h4 class="text-base font-bold text-white mb-2">${escapeHtml(subject)}</h4>
-                        <div class="flex items-center justify-between text-xs text-slate-400">
-                            <div>
-                                <strong class="text-slate-200">${escapeHtml(senderName)}</strong> 
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h4 class="text-base font-bold text-white">${escapeHtml(subject)}</h4>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-400 flex-wrap gap-1">
+                            <div class="min-w-0 truncate">
+                                <strong class="text-slate-200">${escapeHtml(senderName)}</strong>
                                 ${senderAddr ? `&lt;${escapeHtml(senderAddr)}&gt;` : ''}
                             </div>
                             <span>${escapeHtml(dateStr)}</span>
                         </div>
+                        <div class="flex items-center gap-2 mt-3 flex-wrap">
+                            ${otp ? `<span class="text-xs font-mono font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded px-2 py-1 tracking-widest">${escapeHtml(otp)}</span><button onclick="copyText('${escapeHtml(otp)}');showToast('Kode disalin!','success')" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg"><i class="fa-solid fa-copy"></i> Salin OTP</button>` : ''}
+                            <button onclick="markMessageRead(${msgIdx}, ${msg.isRead ? 'false' : 'true'})" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg"><i class="fa-solid ${msg.isRead ? 'fa-envelope' : 'fa-envelope-open'}"></i> ${msg.isRead ? 'Tandai belum dibaca' : 'Tandai dibaca'}</button>
+                            <button onclick="deleteMessage(${msgIdx})" class="text-xs bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-trash-can"></i> Hapus</button>
+                            ${msg.hasAttachments ? `<button onclick="loadAttachments(${msgIdx})" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-paperclip"></i> Lampiran</button>` : ''}
+                        </div>
                     </div>
+                    <div id="attachBox" class="empty:hidden"></div>
                     <div class="flex-1 overflow-y-auto">
                         ${bodyContent}
                     </div>
                 </div>`;
+
+            if (!msg.isRead) { markMessageRead(msgIdx, true).catch(()=>{}); }
         }
+
+        // ============================================================
+        //  ADDED FEATURES: theme, stats, auto-refresh, token check,
+        //  export/import, notes, encryption, idle-lock
+        // ============================================================
+
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+            } else { fallbackCopy(text); }
+        }
+        function fallbackCopy(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text; temp.style.position='fixed'; temp.style.opacity='0';
+            document.body.appendChild(temp); temp.select();
+            try { document.execCommand('copy'); } catch(e){}
+            document.body.removeChild(temp);
+        }
+
+        // ---------- THEME ----------
+        function toggleThemePanel() {
+            document.getElementById('themePanel').classList.toggle('hidden');
+        }
+        function setTheme(name) {
+            document.documentElement.setAttribute('data-theme', name);
+            try { localStorage.setItem('rizone_theme', name); } catch(e){}
+            document.querySelectorAll('[data-themebtn]').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-themebtn') === name);
+            });
+        }
+        function setAccent(name) {
+            if (name === 'blue') document.documentElement.removeAttribute('data-accent');
+            else document.documentElement.setAttribute('data-accent', name);
+            try { localStorage.setItem('rizone_accent', name); } catch(e){}
+        }
+        function initTheme() {
+            let t = 'dark', a = 'blue';
+            try { t = localStorage.getItem('rizone_theme') || 'dark'; a = localStorage.getItem('rizone_accent') || 'blue'; } catch(e){}
+            setTheme(t); setAccent(a);
+        }
+
+        // ---------- STATS ----------
+        function updateStats() {
+            const total = accounts.length;
+            let alive = 0, dead = 0, unread = 0;
+            accounts.forEach(a => {
+                if (a.tokenAlive === true) alive++;
+                else if (a.tokenAlive === false || a.status === 'error') dead++;
+                if (Array.isArray(a.messages)) unread += a.messages.filter(m => !m.isRead).length;
+            });
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
+            set('statTotal', total); set('statAlive', alive); set('statDead', dead); set('statUnread', unread);
+        }
+
+        // ---------- AUTO REFRESH ----------
+        let autoRefreshTimer = null;
+        function toggleAutoRefresh() {
+            const btn = document.getElementById('autoRefreshBtn');
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer); autoRefreshTimer = null;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                btn.classList.remove('bg-emerald-600','text-white');
+                btn.classList.add('bg-slate-700','text-slate-200');
+                showToast('Auto-refresh dimatikan.', 'info');
+                return;
+            }
+            const sec = parseInt(document.getElementById('autoRefreshInterval').value || '0', 10);
+            if (!sec) { showToast('Pilih interval auto-refresh dulu.', 'warning'); return; }
+            autoRefreshTimer = setInterval(() => {
+                if (selectedAccountIndex !== null) fetchInboxForAccount(selectedAccountIndex);
+            }, sec * 1000);
+            btn.innerHTML = '<i class="fa-solid fa-stop"></i>';
+            btn.classList.add('bg-emerald-600','text-white');
+            btn.classList.remove('bg-slate-700','text-slate-200');
+            showToast(`Auto-refresh aktif tiap ${sec} detik.`, 'success');
+        }
+
+        // ---------- SERVER-SIDE SEARCH ----------
+        function runServerSearch() {
+            if (selectedAccountIndex === null) {
+                if (accounts.length === 0) { showToast('Muat akun ke queue dulu.', 'warning'); return; }
+                selectAccount(0);
+            }
+            const term = (document.getElementById('serverSearchInput')?.value || '').trim();
+            showToast(term ? `Mencari "${term}" di server...` : 'Memuat ulang folder...', 'info');
+            fetchInboxForAccount(selectedAccountIndex);
+        }
+
+        // ---------- BULK TOKEN CHECK ----------
+        async function checkAllTokens() {
+            if (accounts.length === 0) { showToast('Queue kosong.', 'warning'); return; }
+            const btn = document.getElementById('checkTokensBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i>';
+            btn.disabled = true;
+            let alive = 0, dead = 0;
+            for (const acc of accounts) {
+                acc.status = 'loading'; renderAccountList();
+                try {
+                    await ensureAccessToken(acc, { silent: true });
+                    acc.tokenAlive = true; acc.status = 'success'; acc.errorMsg = ''; alive++;
+                } catch (e) {
+                    acc.tokenAlive = false; acc.status = 'error'; acc.errorMsg = (e.message||'Token mati'); dead++;
+                }
+                renderAccountList(); updateStats();
+            }
+            btn.innerHTML = orig; btn.disabled = false;
+            showToast(`Cek selesai: ${alive} aktif, ${dead} mati.`, dead ? 'warning' : 'success');
+        }
+
+        // ---------- EXPORT / IMPORT QUEUE ----------
+        function exportQueue() {
+            if (accounts.length === 0) { showToast('Queue kosong, tidak ada yang diekspor.', 'warning'); return; }
+            const fmt = (prompt('Format export? ketik "txt" (email|pass|refresh|client) atau "json"', 'txt') || 'txt').toLowerCase();
+            let content, mime, ext;
+            if (fmt === 'json') {
+                content = JSON.stringify(accounts.map(a => ({
+                    email: a.email, password: a.password || '', refreshToken: a.refreshToken,
+                    clientId: a.clientId, clientSecret: a.clientSecret || '', note: a.note || ''
+                })), null, 2);
+                mime = 'application/json'; ext = 'json';
+            } else {
+                content = accounts.map(a => `${a.email}|${a.password||''}|${a.refreshToken}|${a.clientId}${a.clientSecret?('|'+a.clientSecret):''}`).join('\n');
+                mime = 'text/plain'; ext = 'txt';
+            }
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = `rizone-queue-${new Date().toISOString().slice(0,10)}.${ext}`;
+            document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+            showToast(`Queue diekspor (${accounts.length} akun, .${ext}).`, 'success');
+        }
+
+        function importQueue(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                let added = 0;
+                try {
+                    if (file.name.toLowerCase().endsWith('.json')) {
+                        const arr = JSON.parse(text);
+                        arr.forEach(o => {
+                            if (!o.email || !(o.refreshToken||o.refresh_token) || !(o.clientId||o.client_id)) return;
+                            upsertQueueAccount({
+                                email: o.email, password: o.password||'', refreshToken: o.refreshToken||o.refresh_token,
+                                clientId: o.clientId||o.client_id, clientSecret: o.clientSecret||o.client_secret||'',
+                                note: o.note||'', status: 'idle', errorMsg: '', messages: [], accessToken: null
+                            });
+                            added++;
+                        });
+                    } else {
+                        document.getElementById('rawInput').value = text;
+                        parseAndLoadAccounts(false);
+                        event.target.value = '';
+                        return;
+                    }
+                } catch (err) { showToast('Gagal import: ' + err.message, 'error'); event.target.value=''; return; }
+                renderAccountList(); updateStats();
+                if (accounts.length > 0 && selectedAccountIndex === null) selectAccount(0);
+                showToast(`Import selesai: ${added} akun ditambahkan.`, 'success');
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function upsertQueueAccount(accObj) {
+            const i = accounts.findIndex(a => a.email.toLowerCase() === accObj.email.toLowerCase());
+            if (i >= 0) accounts[i] = { ...accounts[i], ...accObj };
+            else accounts.push(accObj);
+        }
+
+        // ---------- NOTES / TAGS ----------
+        function editAccountNote(index) {
+            const acc = accounts[index];
+            if (!acc) return;
+            const note = prompt(`Catatan / tag untuk ${acc.email}:`, acc.note || '');
+            if (note === null) return;
+            acc.note = note.trim();
+            try {
+                const store = JSON.parse(localStorage.getItem('rizone_notes') || '{}');
+                store[acc.email.toLowerCase()] = acc.note;
+                localStorage.setItem('rizone_notes', JSON.stringify(store));
+            } catch(e){}
+            renderAccountList();
+        }
+        function getStoredNote(email) {
+            try { return (JSON.parse(localStorage.getItem('rizone_notes') || '{}'))[email.toLowerCase()] || ''; } catch(e){ return ''; }
+        }
+
+        // ---------- ENCRYPTION (AES-GCM, key derived from user id) ----------
+        const ENC_PREFIX = 'enc:v1:';
+        async function deriveKey() {
+            const uid = currentUserSession?.user?.id || 'rizone-anon';
+            const enc = new TextEncoder();
+            const base = await crypto.subtle.importKey('raw', enc.encode(uid), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt: enc.encode('rizone-outlook-salt-v1'), iterations: 100000, hash: 'SHA-256' },
+                base, { name: 'AES-GCM', length: 256 }, false, ['encrypt','decrypt']
+            );
+        }
+        function b64enc(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+        function b64dec(str){ const bin=atob(str); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i); return a; }
+        function encryptionEnabled(){ const t=document.getElementById('encryptTokensToggle'); return t ? t.checked : true; }
+
+        async function encryptToken(plain) {
+            if (!plain || !encryptionEnabled() || !window.crypto?.subtle) return plain;
+            try {
+                const key = await deriveKey();
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(plain));
+                const combined = new Uint8Array(iv.length + ct.byteLength);
+                combined.set(iv, 0); combined.set(new Uint8Array(ct), iv.length);
+                return ENC_PREFIX + b64enc(combined);
+            } catch(e) { console.warn('encrypt failed, storing plain', e); return plain; }
+        }
+        async function decryptToken(val) {
+            if (!val || typeof val !== 'string' || !val.startsWith(ENC_PREFIX)) return val; // legacy plaintext
+            try {
+                const key = await deriveKey();
+                const data = b64dec(val.slice(ENC_PREFIX.length));
+                const iv = data.slice(0, 12); const ct = data.slice(12);
+                const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ct);
+                return new TextDecoder().decode(pt);
+            } catch(e) { console.warn('decrypt failed', e); return val; }
+        }
+
+        function saveSecurityPrefs() {
+            try {
+                localStorage.setItem('rizone_encrypt', encryptionEnabled() ? '1':'0');
+                localStorage.setItem('rizone_idle', document.getElementById('idleLockSelect').value);
+            } catch(e){}
+        }
+        function loadSecurityPrefs() {
+            try {
+                const enc = localStorage.getItem('rizone_encrypt');
+                if (enc !== null) document.getElementById('encryptTokensToggle').checked = (enc === '1');
+                const idle = localStorage.getItem('rizone_idle');
+                if (idle !== null) document.getElementById('idleLockSelect').value = idle;
+            } catch(e){}
+        }
+
+        // ---------- IDLE AUTO-LOCK ----------
+        let idleTimer = null;
+        let sessionLocked = false;
+        function resetIdleTimer() {
+            if (idleTimer) clearTimeout(idleTimer);
+            if (sessionLocked) return;
+            const min = parseInt(document.getElementById('idleLockSelect')?.value || '0', 10);
+            if (!min || !currentUserSession) return;
+            idleTimer = setTimeout(lockSession, min * 60 * 1000);
+        }
+        function lockSession() {
+            if (!currentUserSession) return;
+            sessionLocked = true;
+            document.getElementById('lockOverlay').classList.remove('hidden');
+            document.getElementById('lockPassword').value = '';
+        }
+        async function unlockSession() {
+            const pw = document.getElementById('lockPassword').value;
+            const errBox = document.getElementById('lockError');
+            errBox.classList.add('hidden');
+            if (!pw) return;
+            try {
+                const email = currentUserSession?.user?.email;
+                const { error } = await supabaseClient.auth.signInWithPassword({ email, password: pw });
+                if (error) throw error;
+                sessionLocked = false;
+                document.getElementById('lockOverlay').classList.add('hidden');
+                resetIdleTimer();
+                showToast('Sesi dibuka kembali.', 'success');
+            } catch (e) {
+                errBox.innerText = 'Password salah.'; errBox.classList.remove('hidden');
+            }
+        }
+        ['mousemove','keydown','click','scroll','touchstart'].forEach(ev =>
+            document.addEventListener(ev, () => { if (!sessionLocked) resetIdleTimer(); }, { passive: true })
+        );
+
+        // close theme panel on outside click
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('themePanel');
+            if (!panel || panel.classList.contains('hidden')) return;
+            if (!e.target.closest('#themePanel') && !e.target.closest('[onclick*="toggleThemePanel"]')) panel.classList.add('hidden');
+        });
 
         // Global Exports
         window.handleAuthSubmit = handleAuthSubmit;
@@ -1608,9 +2344,31 @@ with check (auth.uid() = user_id);</pre>
         window.copyGeneratedResult = copyGeneratedResult;
         window.addGeneratedToQueue = addGeneratedToQueue;
         window.saveGeneratedToDb = saveGeneratedToDb;
+        // newly added features
+        window.toggleThemePanel = toggleThemePanel;
+        window.setTheme = setTheme;
+        window.setAccent = setAccent;
+        window.toggleAutoRefresh = toggleAutoRefresh;
+        window.runServerSearch = runServerSearch;
+        window.checkAllTokens = checkAllTokens;
+        window.exportQueue = exportQueue;
+        window.importQueue = importQueue;
+        window.editAccountNote = editAccountNote;
+        window.copyText = copyText;
+        window.copyOtpBanner = copyOtpBanner;
+        window.markMessageRead = markMessageRead;
+        window.deleteMessage = deleteMessage;
+        window.loadAttachments = loadAttachments;
+        window.downloadAttachment = downloadAttachment;
+        window.saveSecurityPrefs = saveSecurityPrefs;
+        window.resetIdleTimer = resetIdleTimer;
+        window.unlockSession = unlockSession;
 
         document.addEventListener('DOMContentLoaded', () => {
-            checkAuthSession().catch(err => console.warn('Auth session check error:', err));
+            initTheme();
+            loadSecurityPrefs();
+            updateStats();
+            checkAuthSession().then(() => resetIdleTimer()).catch(err => console.warn('Auth session check error:', err));
         });
     </script>
 </body>
